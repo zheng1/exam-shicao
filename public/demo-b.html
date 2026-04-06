@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实操题库 · 方案B Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f5f7;
+      --card: #fff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #5856d6;
+      --border: #e5e5ea;
+      --answer-bg: #fff5f5;
+      --answer-border: #e74c3c;
+    }
+
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部 */
+    .top-bar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(245,245,247,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .top-bar h1 { font-size: 1rem; font-weight: 700; }
+    .top-bar .sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 16px 14px 100px; }
+
+    /* 任务导航 */
+    .task-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .task-tabs::-webkit-scrollbar { display: none; }
+    .task-tab {
+      flex-shrink: 0;
+      padding: 7px 16px; border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--card); color: var(--muted);
+      font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+    }
+    .task-tab.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+
+    /* 卡片 */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .card-title {
+      font-size: .82rem; color: var(--accent); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      margin-bottom: 10px;
+    }
+
+    /* 背景描述 */
+    .scenario { font-size: .92rem; line-height: 1.85; color: #333; }
+
+    /* 图片 */
+    .figure {
+      margin: 14px 0;
+    }
+    .figure-label {
+      font-size: .82rem; color: var(--muted); font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .figure img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* 题目 */
+    .question {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      border-left: 3px solid var(--accent);
+    }
+    .q-number {
+      font-size: .78rem; color: var(--accent); font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-size: .93rem; font-weight: 500; line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    .q-answer-area textarea {
+      width: 100%;
+      min-height: 80px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: .9rem;
+      line-height: 1.7;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      background: #fafafa;
+    }
+    .q-answer-area textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    /* 参考答案 */
+    .ref-toggle {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: .8rem;
+      cursor: pointer;
+    }
+    .ref-toggle:hover { border-color: var(--answer-border); color: var(--answer-border); }
+    .ref-content {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      background: var(--answer-bg);
+      border-radius: 10px;
+      border: 1px solid #fdd;
+      font-size: .88rem;
+      line-height: 1.8;
+      color: #c0392b;
+    }
+    .ref-content.show { display: block; }
+
+    /* 任务区块 */
+    .task-section { display: none; }
+    .task-section.active { display: block; }
+
+    /* 分隔 */
+    .section-divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: .78rem;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>一、食品饮料行业分析</h1>
+  <div class="sub">考核时间：120 min · 4个工作任务 · 共16个子题</div>
+</div>
+
+<div class="container">
+
+  <!-- 任务导航 -->
+  <div class="task-tabs">
+    <div class="task-tab active" data-task="0">背景材料</div>
+    <div class="task-tab" data-task="1">任务一</div>
+    <div class="task-tab" data-task="2">任务二</div>
+    <div class="task-tab" data-task="3">任务三</div>
+    <div class="task-tab" data-task="4">任务四</div>
+  </div>
+
+  <!-- ========== 背景材料 ========== -->
+  <div class="task-section active" id="task-0">
+    <div class="card">
+      <div class="card-title">案例背景</div>
+      <div class="scenario">
+        "元气波子"是一家新兴食品饮料公司，致力于研发面向年轻人群体的新型食品饮料产品。在快速变化的全球经济环境中，食品饮料行业作为人们日常生活的重要组成部分，正经历着重要的变革。随着消费者健康意识的增强、口味需求的多样化以及科技的飞速发展，食品饮料行业正面临着前所未有的机遇与挑战。你作为品牌的全媒体运营师，需要通过对于行业的深入分析，更好地理解食品饮料行业的现状和发展趋势，请阅读资料后完成以下四个工作任务。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">资料</div>
+      <div class="figure">
+        <div class="figure-label">表一：行业趋势分析方法的解释说明</div>
+        <img src="/images-b/img-000.png" alt="表一">
+      </div>
+      <div class="figure">
+        <div class="figure-label">图二：食品饮料行业人均消费支出</div>
+        <img src="/images-b/img-002.png" alt="图二">
+      </div>
+      <div class="figure">
+        <div class="figure-label">图三：食品饮料行业线上和线下的销售构成</div>
+        <img src="/images-b/img-004.png" alt="图三">
+      </div>
+      <div class="figure">
+        <div class="figure-label">图四：抖音平台食品饮料行业消费者旅途</div>
+        <img src="/images-b/img-006.png" alt="图四">
+      </div>
+      <div class="figure">
+        <div class="figure-label">图五：抖音平台食品饮料行业不同形式内容消费情况</div>
+        <img src="/images-b/img-007.png" alt="图五">
+      </div>
+      <div class="figure">
+        <div class="figure-label">表六：新品碳酸饮料产品信息（FizzUp）</div>
+        <img src="/images-b/img-009.png" alt="表六">
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 任务一 ========== -->
+  <div class="task-section" id="task-1">
+    <div class="card">
+      <div class="card-title">工作任务一</div>
+      <p class="scenario">行业趋势分析不仅是企业战略制定的基础，更是企业适应瞬息万变的市场环境、抢占用户心智的核心竞争力。常用的行业趋势分析方法包括 PEST 分析法、波特五力模型、SWOT 分析法和用户画像分析法等。根据表一，分析各种行业趋势分析方法的不同。</p>
+      <div class="figure">
+        <div class="figure-label">表一：行业趋势分析方法的解释说明</div>
+        <img src="/images-b/img-000.png" alt="表一">
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【1.1】</div>
+      <div class="q-text">根据表一，简单说明 PEST 分析法的解释说明，列出对应解释说明的序号，简要阐述 PEST 分析法对应该解释说明的理由。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>对应解释说明序号：3</strong><br>
+        理由：PEST 分析法正是从政治（Political）、经济（Economic）、社会（Sociocultural）和技术（Technological）四个维度出发，全面分析企业外部环境的一种方法。（答对得 0.5 分）
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【1.2】</div>
+      <div class="q-text">根据表一，简单说明波特五力模型的解释说明，列出对应解释说明的序号，简要阐述波特五力模型对应该解释说明的理由。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>对应解释说明序号：4</strong><br>
+        理由：波特五力模型是迈克尔·波特提出的用于分析行业竞争态势的工具，它涵盖了行业竞争者、潜在进入者、替代品、买方议价能力和供应商议价能力五个方面。
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【1.3】</div>
+      <div class="q-text">根据表一，简单说明 SWOT 分析法的解释说明，列出对应解释说明的序号，简要阐述 SWOT 分析法对应该解释说明的理由。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>对应解释说明序号：1</strong><br>
+        理由：SWOT 分析法是对企业内部的优势（Strengths）、劣势（Weaknesses），以及外部的机会（Opportunities）和威胁（Threats）进行全面分析的一种方法。
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【1.4】</div>
+      <div class="q-text">根据表一，简单说明用户画像分析法的解释说明，列出对应解释说明的序号，简要阐述用户画像分析法对应该解释说明的理由。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>对应解释说明序号：2</strong><br>
+        理由：用户画像分析法是通过收集和分析用户数据，构建出用户的典型形象，以便更好地理解用户需求和偏好，制定针对性的市场策略。
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 任务二 ========== -->
+  <div class="task-section" id="task-2">
+    <div class="card">
+      <div class="card-title">工作任务二</div>
+      <p class="scenario">在全媒体运营领域中对行业趋势进行研判不仅是前瞻性布局的基础，更是驱动系统性变革、抢占竞争制高点的核心战略工具。图二、图三、图四和图五是食品饮料行业趋势分析数据，对行业趋势进行研判并提出趋势走向规划建议。</p>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【2.1】</div>
+      <div class="q-text">根据图二，计算 2021 至 2023 年度食品饮料行业人均消费支出的平均增长速度（百分比，四舍五入保留小数点后1位，如 12.3%）。</div>
+      <div class="figure">
+        <div class="figure-label">图二：食品饮料行业人均消费支出</div>
+        <img src="/images-b/img-002.png" alt="图二">
+      </div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的计算过程和答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>2021至2023年人均消费支出平均增长速度计算</strong><br><br>
+        1. 计算步骤<br>
+        (1) 2021年支出：7178.100；2022年支出：7481.040；2023年支出：7983.000<br>
+        (2) 2021-2022年增长率：(7481.040-7178.100)÷7178.100×100%≈4.2%<br>
+        (3) 2022-2023年增长率：(7983.000-7481.040)÷7481.040×100%≈6.7%<br>
+        (4) 平均增长速度：(4.2%+6.7%)÷2=5.5%
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【2.2】</div>
+      <div class="q-text">根据图二，简单说明食品饮料行业的消费者支出呈现的预测趋势。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        2012-2023年食品饮料行业人均消费支出呈持续上升趋势，无下降年份，且部分年份增速明显。基于该历史趋势，预测未来消费者支出将继续保持稳步增长态势。
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【2.3】</div>
+      <div class="q-text">根据图三，简单说明在食品饮料行业线上销售模式中哪个销售渠道的增长速度最快，线下销售模式中哪个销售渠道的增长速度最快。</div>
+      <div class="figure">
+        <div class="figure-label">图三：食品饮料行业线上和线下的销售构成</div>
+        <img src="/images-b/img-004.png" alt="图三">
+      </div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        1.线上销售模式增长最快的渠道：内容电商，增速达+75.0%，远超其他线上渠道。<br>
+        2.线下销售模式增长最快的渠道：便利店，增速达+5.1%，高于小型超市及线下整体增速。
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【2.4】</div>
+      <div class="q-text">根据图四，计算抖音平台食品饮料行业消费者从触达到成交的转化比例（百分比，四舍五入保留小数点后1位，如 12.3%）。</div>
+      <div class="figure">
+        <div class="figure-label">图四：抖音平台食品饮料行业消费者旅途</div>
+        <img src="/images-b/img-006.png" alt="图四">
+      </div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的计算过程和答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>抖音平台消费者从触达到成交的转化比例计算</strong><br><br>
+        1.核心逻辑：触达-种草-购买的流转需取关键环节占比乘积（以抖音内流转为核心路径）<br>
+        (1) 触达流转至种草：抖音→抖音，占比86.5%<br>
+        (2) 种草流转至购买：抖音→抖音，占比82.8%<br>
+        (3) 转化比例：86.5%×82.8%≈71.6%
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【2.5】</div>
+      <div class="q-text">根据图五，简单说明抖音平台食品饮料行业从曝光量分析最佳的内容形式是什么，从互动量分析最佳的内容形式是什么。</div>
+      <div class="figure">
+        <div class="figure-label">图五：抖音平台食品饮料行业不同形式内容消费情况</div>
+        <img src="/images-b/img-007.png" alt="图五">
+      </div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>曝光量</strong>：短视频（答对得 0.5 分）<br>
+        <strong>互动量</strong>：直播（答对得 0.5 分）
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 任务三 ========== -->
+  <div class="task-section" id="task-3">
+    <div class="card">
+      <div class="card-title">工作任务三</div>
+      <p class="scenario">品牌计划近期推出一款名为"FizzUp"的新型碳酸饮料，表六所示是该款产品相关产品信息，分析新品碳酸饮料产品的市场定位和定价策略，挖掘新品碳酸饮料的核心卖点，完成制订营销方案的相关工作。</p>
+      <div class="figure">
+        <div class="figure-label">表六：新品碳酸饮料产品信息</div>
+        <img src="/images-b/img-009.png" alt="表六">
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【3.1】</div>
+      <div class="q-text">根据表六，简要阐述新品 FizzUp 碳酸饮料的目标人群及主要消费群体特征。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        <strong>目标人群</strong>：追求健康生活方式的年轻消费者<br><br>
+        <strong>主要消费群体特征</strong>：年龄在18-35岁之间；为城市居民；关注产品的健康成分、口感体验；具备环保意识，重视包装的环保属性。
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【3.2】</div>
+      <div class="q-text">根据表六，简单说明新品 FizzUp 碳酸饮料产品能够吸引目标消费者的核心卖点。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        1.健康属性突出：含天然果汁，低糖配方，契合消费者对健康饮品的需求，解决传统碳酸饮料含糖量高的痛点。<br><br>
+        2.口感与选择丰富：口感清新，提供多种口味，满足年轻消费者多样化的口味偏好。<br><br>
+        3.环保理念加持：采用可回收材料的环保瓶身设计，符合目标人群的环保消费理念。
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【3.3】</div>
+      <div class="q-text">根据表六，简单说明新品 FizzUp 碳酸饮料合理的定价策略，简要阐述制定该定价策略的理由。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        建议采用渗透定价策略，即设定相对较低的价格以迅速占领市场。由于该饮料主打健康、低糖的特点，且目标市场为年轻消费者，因此可以通过低价策略吸引消费者尝试并培养他们的消费习惯。同时，随着市场份额的增加，可以逐步提高价格以实现盈利。
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 任务四 ========== -->
+  <div class="task-section" id="task-4">
+    <div class="card">
+      <div class="card-title">工作任务四</div>
+      <p class="scenario">品牌针对新品 FizzUp 碳酸饮料制定符合货品特性的整体推广营销方案，包括新品的市场定位、目标客户、竞争分析、卖点挖掘、定价策略、推广渠道选择、活动策划、预算分配、评估指标等内容模块，分析推广营销方案中内容模块的构成。</p>
+    </div>
+
+    <div class="question">
+      <div class="q-number">【4.1】</div>
+      <div class="q-text">简要阐述"卖点挖掘"内容模块在新品营销推广中的核心目标是什么。</div>
+      <div class="q-answer-area">
+        <textarea placeholder="输入你的答案..."></textarea>
+      </div>
+      <button class="ref-toggle" onclick="this.nextElementSibling.classList.toggle('show')">查看参考答案</button>
+      <div class="ref-content">
+        1、实现产品价值到用户价值的翻译，将产品参数翻译为消费场景价值，将产品技术转化为消费者感官体验（1分）<br><br>
+        2、帮助产品构建非对称竞争壁垒，将用户选择产品的问题转化为产品背后的身份标签或问题解决方案（1分）<br><br>
+        3、预埋传播基因降低营销成本，将产品卖点转化为视觉符号、社交指令和听觉商标，通过具象化卖点提升广告记忆度（1分）
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 任务切换
+  document.querySelectorAll('.task-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const taskId = tab.dataset.task;
+
+      // 高亮 tab
+      document.querySelectorAll('.task-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      // 切换内容
+      document.querySelectorAll('.task-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('task-' + taskId).classList.add('active');
+
+      // 滚动到顶部
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
